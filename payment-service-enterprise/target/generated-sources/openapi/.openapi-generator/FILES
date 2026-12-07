@@ -1,0 +1,10 @@
+.openapi-generator-ignore
+README.md
+pom.xml
+src/main/java/com/acme/payment/api/ApiApi.java
+src/main/java/com/acme/payment/api/ApiUtil.java
+src/main/java/com/acme/payment/api/model/CreatePaymentRequest.java
+src/main/java/com/acme/payment/api/model/ErrorResponse.java
+src/main/java/com/acme/payment/api/model/PaymentResponse.java
+src/main/java/com/acme/payment/api/model/PaymentStatus.java
+src/main/java/com/acme/payment/api/model/UpdatePaymentRequest.java

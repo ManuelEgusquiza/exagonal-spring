@@ -1,0 +1,13 @@
+POST http://localhost:8080/payments
+Authorization: Bearer TU_TOKEN_JWT
+X-Correlation-Id: 550e8400-e29b-41d4-a716-446655440000
+Idempotency-Key: IDEMP-001
+Content-Type: application/json
+
+{
+  "serviceCode": "WATER",
+  "customerCode": "CUS001",
+  "amount": 150.50,
+  "currency": "PEN",
+  "channel": "WEB"
+}

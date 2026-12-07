@@ -1,0 +1,19 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: payment-service
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/paymentdb
+      #uri: mongodb://admin:admin@localhost:27017/paymentdb?authSource=admin
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+security:
+  jwt:
+    secret: 12345678901234567890123456789012
+    expiration-minutes: 30

@@ -1,0 +1,23 @@
+Rule 1
+Amount > 0
+
+Rule 2
+CustomerCode obligatorio
+
+Rule 3
+ServiceCode obligatorio
+
+Rule 4
+Currency obligatoria
+
+Rule 5
+No permitir COMPLETED -> PENDING
+
+Rule 6
+No permitir CANCELLED -> COMPLETED
+
+Rule 7
+Idempotency-Key única
+
+Rule 8
+PaymentId generado por dominio
