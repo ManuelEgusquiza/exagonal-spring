@@ -20,6 +20,7 @@ public class Payment {
     private Instant updatedAt;
     private final List<DomainEvent> domainEvents;
     private final String createdBy;
+    private String updatedBy;
 
     private Payment(
             PaymentId paymentId,
@@ -34,7 +35,7 @@ public class Payment {
     ) {
 
         this.paymentId = Objects.requireNonNull(paymentId, "paymentId es obligatorio");
-        this.serviceCode = Objects.requireNonNull(serviceCode, "serviceCode es obligatorio");
+        this.serviceCode = serviceCode; //Objects.requireNonNull(serviceCode, "serviceCode es obligatorio");
         this.customerCode = Objects.requireNonNull(customerCode, "customerCode es obligatorio");
         this.money = Objects.requireNonNull(money, "money es obligatorio");
         // this.channel = Objects.requireNonNull(channel, "channel es obligatorio");
@@ -65,6 +66,21 @@ public class Payment {
 
         payment.domainEvents.add(new PaymentCreatedEvent(payment.paymentId().value()));
         return payment;
+    }
+
+    public void update(
+            Money money,
+            PaymentStatus status) {
+
+        if (money != null) {
+            this.money = money;
+        }
+
+        if (status != null) {
+            this.status =  PaymentStatus.REGISTERED;
+        }
+
+        this.updatedAt = Instant.now();
     }
 
     public void complete() {

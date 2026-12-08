@@ -5,40 +5,65 @@ import com.acme.payment.application.mapper.PaymentMapper;
 import com.acme.payment.application.query.PaymentQuery;
 import com.acme.payment.application.usecase.UpdatePaymentUseCase;
 import com.acme.payment.domain.aggregate.Payment;
-import com.acme.payment.domain.port.output.PaymentRepository;
+import com.acme.payment.domain.exception.PaymentNotFoundException;
+import com.acme.payment.domain.port.output.CurrentUserPort;
+import com.acme.payment.domain.port.output.PaymentRepositoryPort;
 import com.acme.payment.domain.valueobject.CustomerCode;
 import com.acme.payment.domain.valueobject.Money;
 import com.acme.payment.domain.valueobject.ServiceCode;
 import reactor.core.publisher.Mono;
 
-public class UpdatePaymentService  implements UpdatePaymentUseCase {
+import static com.acme.payment.domain.model.IdempotencyStatus.COMPLETED;
+import static com.acme.payment.domain.model.IdempotencyStatus.FAILED;
 
-    private final PaymentRepository repository;
+public class UpdatePaymentService implements UpdatePaymentUseCase {
 
-    public UpdatePaymentService(PaymentRepository repository) {
-        this.repository = repository;
+    private final PaymentRepositoryPort paymentRepositoryPort;
+    private final CurrentUserPort currentUserPort;
+
+    public UpdatePaymentService(PaymentRepositoryPort paymentRepositoryPort,
+                                CurrentUserPort currentUserPort) {
+        this.paymentRepositoryPort = paymentRepositoryPort;
+        this.currentUserPort = currentUserPort;
     }
+
 
     @Override
     public Mono<PaymentQuery> update(UpdatePaymentCommand command) {
 
-        return repository
-                .findById(command.paymentId())
-                .flatMap(payment -> {
-                    switch (command.status()) {
-                        case "COMPLETED" -> payment.complete();
-                        case "FAILED" -> payment.fail();
-                        case "CANCELLED" -> payment.cancel();
-                    }
-                    Payment pay = Payment.create(new ServiceCode(command.serviceCode()),
-                            new CustomerCode(command.customerCode()),
-                            Money.of(command.amount(),
-                                    command.currency()),
-                            command.channel(),
-                            null
-                            );
-                    return repository.save(payment);
-                })
+        return paymentRepositoryPort
+                            .findById(command.paymentId())
+                .switchIfEmpty(
+                Mono.error(new PaymentNotFoundException(
+                        command.paymentId())))
+                            .flatMap(payment -> {
+
+                                Money money = null;
+
+                                if (command.amount() != null) {
+                                    money = Money.of(
+                                            command.amount(),
+                                            payment.money().currency()
+                                    );
+                                }
+
+                                payment.update(
+                                        money,
+                                        command.status());
+
+                             /*   switch (command.status()) {
+                                    case COMPLETED -> payment.complete();
+                                    case FAILED -> payment.fail();
+                                    case CANCELLED -> payment.cancel();
+                                }*/
+
+                                return paymentRepositoryPort.save(payment);
+                            })
+
                 .map(PaymentMapper::toQuery);
     }
+
+
+
+
 }

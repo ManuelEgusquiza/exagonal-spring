@@ -5,6 +5,7 @@ src/main/java/com/acme/payment/api/ApiApi.java
 src/main/java/com/acme/payment/api/ApiUtil.java
 src/main/java/com/acme/payment/api/model/CreatePaymentRequest.java
 src/main/java/com/acme/payment/api/model/ErrorResponse.java
+src/main/java/com/acme/payment/api/model/PagedPaymentResponse.java
 src/main/java/com/acme/payment/api/model/PaymentResponse.java
 src/main/java/com/acme/payment/api/model/PaymentStatus.java
 src/main/java/com/acme/payment/api/model/UpdatePaymentRequest.java

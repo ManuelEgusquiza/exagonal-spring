@@ -3,18 +3,17 @@ package com.acme.payment.infrastructure.adapter.output.persistence;
 
 import com.acme.payment.domain.exception.DuplicateRequestException;
 import com.acme.payment.domain.model.IdempotencyRecord;
-import com.acme.payment.infrastructure.persistence.document.IdempotencyDocument;
+import com.acme.payment.domain.port.output.IdempotencyRepositoryPort;
 import com.acme.payment.infrastructure.persistence.mapper.IdempotencyDocumentMapper;
 import com.acme.payment.infrastructure.persistence.repository.MongoIdempotencyRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
 
 @Component
 @RequiredArgsConstructor
-public class IdempotencyRepositoryAdapter implements com.acme.payment.domain.port.output.IdempotencyRepository {
+public class IdempotencyRepositoryAdapter implements IdempotencyRepositoryPort {
     private final MongoIdempotencyRepository repository;
     private final IdempotencyDocumentMapper mapper;
 

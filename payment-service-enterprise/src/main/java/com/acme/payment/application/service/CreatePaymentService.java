@@ -13,22 +13,22 @@ import com.acme.payment.application.usecase.CreatePaymentUseCase;
 import com.acme.payment.domain.model.IdempotencyRecord;
 import com.acme.payment.domain.aggregate.Payment;
 import com.acme.payment.domain.port.output.CurrentUserPort;
-import com.acme.payment.domain.port.output.IdempotencyRepository;
-import com.acme.payment.domain.port.output.PaymentRepository;
+import com.acme.payment.domain.port.output.IdempotencyRepositoryPort;
+import com.acme.payment.domain.port.output.PaymentRepositoryPort;
 import com.acme.payment.domain.valueobject.*;
 import reactor.core.publisher.Mono;
 import java.time.Instant;
 
 public class CreatePaymentService implements CreatePaymentUseCase {
 
-  private final PaymentRepository paymentRepository;
-  private final IdempotencyRepository idempotencyRepository;
+  private final PaymentRepositoryPort paymentRepository;
+  private final IdempotencyRepositoryPort idempotencyRepository;
   private final DomainEventPublisher publisher;
   private final CurrentUserPort currentUserPort;
 
   public CreatePaymentService(
-          PaymentRepository paymentRepository,
-          IdempotencyRepository idempotencyRepository,
+          PaymentRepositoryPort paymentRepository,
+          IdempotencyRepositoryPort idempotencyRepository,
           CurrentUserPort currentUserPort,
           DomainEventPublisher publisher) {
         this.paymentRepository = paymentRepository;
@@ -82,8 +82,7 @@ public class CreatePaymentService implements CreatePaymentUseCase {
 
 
        return currentUserPort.getUsername()
-               .flatMap(username ->
-                                 idempotencyRepository.save(idempotency)
+               .flatMap(username ->idempotencyRepository.save(idempotency)
                             .flatMap(record ->
                              {
                                 Payment payment = Payment.create(new ServiceCode(command.serviceCode()),
@@ -106,7 +105,7 @@ public class CreatePaymentService implements CreatePaymentUseCase {
                                             return idempotencyRepository.save(completed)
                                                                         .thenReturn(saved);
                                         });
-                })
+                             })
                )
                 .doOnSuccess(this::publishDomainEvents)
                 .onErrorResume(ex ->

@@ -30,6 +30,19 @@ public class GlobalExceptionHandler {
         );
         return problem;
     }
+    @ExceptionHandler(UpdatePaymentRequestPaymentIdMappingException.class)
+    public ProblemDetail handleMoneyBadRequest(UpdatePaymentRequestPaymentIdMappingException ex) {
+        ProblemDetail problem =
+                ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        problem.setTitle("PaymentId invalid");
+        problem.setDetail(ex.getMessage());
+        problem.setType(URI.create(
+                "https://api.payment/errors/payment-not-found")
+        );
+        return problem;
+    }
+
+
 
     @ExceptionHandler(CreatePaymentReponseMappingException.class)
     public ProblemDetail handleMoneyBadRequest(CreatePaymentReponseMappingException ex) {

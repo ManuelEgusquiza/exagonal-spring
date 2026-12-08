@@ -55,23 +55,29 @@ paths:
       tags:
         - Payments
       operationId: getPayments
-      summary: Find payments
+      summary: Search payments
+      description: Search payments by service code and status with pagination.
       security:
         - bearerAuth: [ ]
       parameters:
 
         - name: serviceCode
           in: query
+          required: false
           schema:
             type: string
+            example: LIGHT
 
         - name: status
           in: query
+          required: false
           schema:
             $ref: '#/components/schemas/PaymentStatus'
+          example: REGISTERED
 
         - name: page
           in: query
+          required: false
           schema:
             type: integer
             minimum: 0
@@ -79,6 +85,7 @@ paths:
 
         - name: size
           in: query
+          required: false
           schema:
             type: integer
             minimum: 1
@@ -87,13 +94,11 @@ paths:
 
       responses:
         '200':
-          description: Payments
+          description: Payments retrieved successfully
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/PaymentResponse'
+                 $ref: '#/components/schemas/PagedPaymentResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -313,8 +318,42 @@ components:
           format: double
         status:
           $ref: '#/components/schemas/PaymentStatus'
+    PagedPaymentResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentResponse'
+        page:
+          type: integer
+          example: 0
+        size:
+          type: integer
+          example: 20
+        totalElements:
+          type: integer
+          format: int64
+          example: 57
+        totalPages:
+          type: integer
+          example: 3
+      required:
+        - content
+        - page
+        - size
+        - totalElements
+        - totalPages
     PaymentResponse:
       type: object
+      required:
+        - paymentId
+        - serviceCode
+        - customerCode
+        - amount
+        - currency
+        - status
+        - createdAt
       properties:
         paymentId:
           type: string

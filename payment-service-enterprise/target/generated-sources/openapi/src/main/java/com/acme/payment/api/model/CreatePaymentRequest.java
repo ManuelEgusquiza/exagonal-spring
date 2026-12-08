@@ -21,7 +21,7 @@ import jakarta.annotation.Generated;
  * CreatePaymentRequest
  */
 
-@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2026-12-04T18:14:06.550855100-05:00[America/Lima]", comments = "Generator version: 7.12.0")
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2026-12-07T18:41:39.338295100-05:00[America/Lima]", comments = "Generator version: 7.12.0")
 public class CreatePaymentRequest {
 
   private String serviceCode;

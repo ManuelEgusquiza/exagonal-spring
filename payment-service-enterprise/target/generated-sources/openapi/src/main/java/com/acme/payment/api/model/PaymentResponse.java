@@ -23,16 +23,16 @@ import jakarta.annotation.Generated;
  * PaymentResponse
  */
 
-@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2026-12-04T18:14:06.550855100-05:00[America/Lima]", comments = "Generator version: 7.12.0")
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2026-12-07T18:41:39.338295100-05:00[America/Lima]", comments = "Generator version: 7.12.0")
 public class PaymentResponse {
 
-  private @Nullable String paymentId;
+  private String paymentId;
 
-  private @Nullable String serviceCode;
+  private String serviceCode;
 
-  private @Nullable String customerCode;
+  private String customerCode;
 
-  private @Nullable Double amount;
+  private Double amount;
 
   /**
    * Código de moneda en formato ISO 4217
@@ -71,15 +71,32 @@ public class PaymentResponse {
     }
   }
 
-  private @Nullable CurrencyEnum currency;
+  private CurrencyEnum currency;
 
-  private @Nullable PaymentStatus status;
+  private PaymentStatus status;
 
   @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-  private @Nullable OffsetDateTime createdAt;
+  private OffsetDateTime createdAt;
 
   @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
   private @Nullable OffsetDateTime updatedAt;
+
+  public PaymentResponse() {
+    super();
+  }
+
+  /**
+   * Constructor with only required parameters
+   */
+  public PaymentResponse(String paymentId, String serviceCode, String customerCode, Double amount, CurrencyEnum currency, PaymentStatus status, OffsetDateTime createdAt) {
+    this.paymentId = paymentId;
+    this.serviceCode = serviceCode;
+    this.customerCode = customerCode;
+    this.amount = amount;
+    this.currency = currency;
+    this.status = status;
+    this.createdAt = createdAt;
+  }
 
   public PaymentResponse paymentId(String paymentId) {
     this.paymentId = paymentId;
@@ -90,8 +107,8 @@ public class PaymentResponse {
    * Get paymentId
    * @return paymentId
    */
-  
-  @Schema(name = "paymentId", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+  @NotNull 
+  @Schema(name = "paymentId", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("paymentId")
   public String getPaymentId() {
     return paymentId;
@@ -110,8 +127,8 @@ public class PaymentResponse {
    * Get serviceCode
    * @return serviceCode
    */
-  
-  @Schema(name = "serviceCode", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+  @NotNull 
+  @Schema(name = "serviceCode", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("serviceCode")
   public String getServiceCode() {
     return serviceCode;
@@ -130,8 +147,8 @@ public class PaymentResponse {
    * Get customerCode
    * @return customerCode
    */
-  
-  @Schema(name = "customerCode", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+  @NotNull 
+  @Schema(name = "customerCode", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("customerCode")
   public String getCustomerCode() {
     return customerCode;
@@ -150,8 +167,8 @@ public class PaymentResponse {
    * Get amount
    * @return amount
    */
-  
-  @Schema(name = "amount", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+  @NotNull 
+  @Schema(name = "amount", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("amount")
   public Double getAmount() {
     return amount;
@@ -170,8 +187,8 @@ public class PaymentResponse {
    * Código de moneda en formato ISO 4217
    * @return currency
    */
-  
-  @Schema(name = "currency", example = "PEN", description = "Código de moneda en formato ISO 4217", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+  @NotNull 
+  @Schema(name = "currency", example = "PEN", description = "Código de moneda en formato ISO 4217", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("currency")
   public CurrencyEnum getCurrency() {
     return currency;
@@ -190,8 +207,8 @@ public class PaymentResponse {
    * Get status
    * @return status
    */
-  @Valid 
-  @Schema(name = "status", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+  @NotNull @Valid 
+  @Schema(name = "status", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("status")
   public PaymentStatus getStatus() {
     return status;
@@ -210,8 +227,8 @@ public class PaymentResponse {
    * Get createdAt
    * @return createdAt
    */
-  @Valid 
-  @Schema(name = "createdAt", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+  @NotNull @Valid 
+  @Schema(name = "createdAt", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("createdAt")
   public OffsetDateTime getCreatedAt() {
     return createdAt;

@@ -7,6 +7,7 @@ package com.acme.payment.api;
 
 import com.acme.payment.api.model.CreatePaymentRequest;
 import com.acme.payment.api.model.ErrorResponse;
+import com.acme.payment.api.model.PagedPaymentResponse;
 import com.acme.payment.api.model.PaymentResponse;
 import com.acme.payment.api.model.PaymentStatus;
 import java.util.UUID;
@@ -40,7 +41,7 @@ import java.util.Map;
 import java.util.Optional;
 import jakarta.annotation.Generated;
 
-@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2026-12-04T18:14:06.550855100-05:00[America/Lima]", comments = "Generator version: 7.12.0")
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2026-12-07T18:41:39.338295100-05:00[America/Lima]", comments = "Generator version: 7.12.0")
 @Validated
 @Tag(name = "Payments", description = "the Payments API")
 public interface ApiApi {
@@ -301,13 +302,14 @@ public interface ApiApi {
 
 
     /**
-     * GET /api/v1/payments : Find payments
+     * GET /api/v1/payments : Search payments
+     * Search payments by service code and status with pagination.
      *
      * @param serviceCode  (optional)
      * @param status  (optional)
      * @param page  (optional, default to 0)
      * @param size  (optional, default to 20)
-     * @return Payments (status code 200)
+     * @return Payments retrieved successfully (status code 200)
      *         or Unauthorized (status code 401)
      *         or Forbidden (status code 403)
      *         or Idempotency conflict (status code 404)
@@ -315,11 +317,12 @@ public interface ApiApi {
      */
     @Operation(
         operationId = "getPayments",
-        summary = "Find payments",
+        summary = "Search payments",
+        description = "Search payments by service code and status with pagination.",
         tags = { "Payments" },
         responses = {
-            @ApiResponse(responseCode = "200", description = "Payments", content = {
-                @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = PaymentResponse.class)))
+            @ApiResponse(responseCode = "200", description = "Payments retrieved successfully", content = {
+                @Content(mediaType = "application/json", schema = @Schema(implementation = PagedPaymentResponse.class))
             }),
             @ApiResponse(responseCode = "401", description = "Unauthorized", content = {
                 @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
@@ -344,7 +347,7 @@ public interface ApiApi {
         produces = { "application/json" }
     )
     
-    default Mono<ResponseEntity<Flux<PaymentResponse>>> getPayments(
+    default Mono<ResponseEntity<PagedPaymentResponse>> getPayments(
         @Parameter(name = "serviceCode", description = "", in = ParameterIn.QUERY) @Valid @RequestParam(value = "serviceCode", required = false) String serviceCode,
         @Parameter(name = "status", description = "", in = ParameterIn.QUERY) @Valid @RequestParam(value = "status", required = false) PaymentStatus status,
         @Min(0) @Parameter(name = "page", description = "", in = ParameterIn.QUERY) @Valid @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
@@ -355,7 +358,7 @@ public interface ApiApi {
         exchange.getResponse().setStatusCode(HttpStatus.NOT_IMPLEMENTED);
         for (MediaType mediaType : exchange.getRequest().getHeaders().getAccept()) {
             if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                String exampleString = "[ { \"createdAt\" : \"2000-01-23T04:56:07.000+00:00\", \"amount\" : 0.8008281904610115, \"serviceCode\" : \"serviceCode\", \"paymentId\" : \"paymentId\", \"customerCode\" : \"customerCode\", \"currency\" : \"PEN\", \"status\" : \"REGISTERED\", \"updatedAt\" : \"2000-01-23T04:56:07.000+00:00\" }, { \"createdAt\" : \"2000-01-23T04:56:07.000+00:00\", \"amount\" : 0.8008281904610115, \"serviceCode\" : \"serviceCode\", \"paymentId\" : \"paymentId\", \"customerCode\" : \"customerCode\", \"currency\" : \"PEN\", \"status\" : \"REGISTERED\", \"updatedAt\" : \"2000-01-23T04:56:07.000+00:00\" } ]";
+                String exampleString = "{ \"size\" : 20, \"totalPages\" : 3, \"page\" : 0, \"content\" : [ { \"createdAt\" : \"2000-01-23T04:56:07.000+00:00\", \"amount\" : 0.8008281904610115, \"serviceCode\" : \"serviceCode\", \"paymentId\" : \"paymentId\", \"customerCode\" : \"customerCode\", \"currency\" : \"PEN\", \"status\" : \"REGISTERED\", \"updatedAt\" : \"2000-01-23T04:56:07.000+00:00\" }, { \"createdAt\" : \"2000-01-23T04:56:07.000+00:00\", \"amount\" : 0.8008281904610115, \"serviceCode\" : \"serviceCode\", \"paymentId\" : \"paymentId\", \"customerCode\" : \"customerCode\", \"currency\" : \"PEN\", \"status\" : \"REGISTERED\", \"updatedAt\" : \"2000-01-23T04:56:07.000+00:00\" } ], \"totalElements\" : 57 }";
                 result = ApiUtil.getExampleResponse(exchange, MediaType.valueOf("application/json"), exampleString);
                 break;
             }

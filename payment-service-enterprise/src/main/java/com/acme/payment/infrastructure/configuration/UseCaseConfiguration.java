@@ -4,8 +4,9 @@ import com.acme.payment.domain.port.messaging.DomainEventPublisher;
 import com.acme.payment.application.service.*;
 import com.acme.payment.application.usecase.*;
 import com.acme.payment.domain.port.output.CurrentUserPort;
-import com.acme.payment.domain.port.output.IdempotencyRepository;
-import com.acme.payment.domain.port.output.PaymentRepository;
+import com.acme.payment.domain.port.output.IdempotencyRepositoryPort;
+import com.acme.payment.domain.port.output.PaymentQueryRepositoryPort;
+import com.acme.payment.domain.port.output.PaymentRepositoryPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -14,35 +15,36 @@ public class UseCaseConfiguration {
 
     @Bean
     CreatePaymentUseCase createPaymentUseCase(
-            PaymentRepository paymentRepository,
-            IdempotencyRepository idempotencyRepository,
+            PaymentRepositoryPort paymentRepositoryPort,
+            IdempotencyRepositoryPort idempotencyRepositoryPort,
             CurrentUserPort currentUserPort,
             DomainEventPublisher publisher) {
 
         return new CreatePaymentService(
-                    paymentRepository,
-                    idempotencyRepository,
+                paymentRepositoryPort,
+                idempotencyRepositoryPort,
                     currentUserPort,
                     publisher);
     }
 
     @Bean
-    GetPaymentUseCase getPaymentUseCase(PaymentRepository repository) {
+    GetPaymentUseCase getPaymentUseCase(PaymentRepositoryPort repository) {
         return new GetPaymentService(repository);
     }
 
     @Bean
-    ListPaymentsUseCase listPaymentsUseCase(PaymentRepository repository) {
+    ListPaymentsUseCase listPaymentsUseCase(PaymentQueryRepositoryPort repository) {
         return new ListPaymentsService(repository);
     }
 
     @Bean
-    UpdatePaymentUseCase updatePaymentUseCase(PaymentRepository repository) {
-        return new UpdatePaymentService(repository);
+    UpdatePaymentUseCase updatePaymentUseCase(PaymentRepositoryPort paymentRepositoryPort,
+                                              CurrentUserPort currentUserPort) {
+        return new UpdatePaymentService(paymentRepositoryPort,currentUserPort);
     }
 
     @Bean
-    DeletePaymentUseCase deletePaymentUseCase(PaymentRepository repository) {
+    DeletePaymentUseCase deletePaymentUseCase(PaymentRepositoryPort repository) {
         return new DeletePaymentService(repository);
     }
 }

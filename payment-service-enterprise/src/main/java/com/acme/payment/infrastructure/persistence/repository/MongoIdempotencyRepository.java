@@ -9,9 +9,4 @@ import reactor.core.publisher.Mono;
 @Repository
 public interface MongoIdempotencyRepository extends ReactiveMongoRepository<IdempotencyDocument, String> {
 
-  //  Mono<IdempotencyDocument> findById(String key);
-
-    //Mono<IdempotencyRecord> save(IdempotencyRecord record);
-
-   //Mono<Void> deleteByKey(String key);
 }
