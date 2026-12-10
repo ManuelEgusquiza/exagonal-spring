@@ -1,0 +1,496 @@
+
+1. Flujo General
+
+Cliente
+   |
+   | POST /auth/login
+   v
+AuthController
+   |
+   v
+AuthService
+   |
+   v
+UserRepository (Mongo)
+   |
+   v
+JWT Token
+   |
+   | Authorization: Bearer xxx
+   |
+   | POST /payments
+   | Idempotency-Key: abc-123
+   |
+   v
+PaymentController
+   |
+   v
+CreatePaymentUseCase
+   |
+   +--> Validar JWT
+   |
+   +--> Validar Request
+   |
+   +--> Buscar Idempotency-Key
+   |         |
+   |         +--> Existe
+   |                  |
+   |                  v
+   |            Retornar pago existente
+   |
+   +--> No existe
+               |
+               v
+    Crear Aggregate Payment
+               |
+               v
+       Generar Domain Event
+               |
+               v
+      Guardar Payment
+               |
+               +--> MongoDB
+               |
+               v
+     Guardar Idempotency Record
+               |
+               v
+      Publicar Domain Event
+               |
+               v
+         Respuesta 201
+		 
+//////////////////////////////////////////////////////////////////////////
+17. Arquitectura Hexagonal Completa	
+//////////////////////////////////////////////////////////////////////////
+		 
+		 DOMAIN
+│
+├── aggregate
+│     Payment
+│
+├── entity
+│
+├── valueobject
+│     PaymentId
+│     Money
+│     PaymentStatus
+│
+├── event
+│     PaymentCreatedEvent
+│
+└── ports
+      PaymentRepository
+      IdempotencyRepository
+
+
+APPLICATION
+│
+├── command
+├── query
+├── usecase
+└── service
+
+
+INFRASTRUCTURE
+│
+├── rest
+│     Controller
+│
+├── mapper
+│
+├── persistence
+│     Mongo
+│
+├── security
+│     JWT
+│
+├── configuration
+│
+└── event
+      DomainEventPublisher
+
+/////////////////////////////////////////////////	  
+Flujo final resumido
+///////////////////////////////////////////////
+Cliente
+   |
+JWT Login
+   |
+Token
+   |
+POST /payments
+   |
+Security JWT
+   |
+Controller
+   |
+UseCase
+   |
+Verificar Idempotencia
+   |
+Aggregate Payment
+   |
+Domain Event
+   |
+MongoDB
+   |
+Idempotency Record
+   |
+Publicar Evento
+   |
+Response 201
+
+///////////////////////////////////////////////
+10. Flujo Final de Errores
+/////////////////////////////////////////////
+
+Controller
+    |
+UseCase
+    |
+    +--> Validation Error
+    |         |
+    |         v
+    |     PAYMENT_400
+    |
+    +--> Payment Not Found
+    |         |
+    |         v
+    |     PAYMENT_404
+    |
+    +--> Duplicate Payment
+    |         |
+    |         v
+    |     PAYMENT_409
+    |
+    +--> Authentication Error
+    |         |
+    |         v
+    |     AUTH_401
+    |
+    +--> Unexpected Error
+              |
+              v
+           SYS_500
+
+/////////////////////////////////////////////////////
+	  
+	  Pana, viendo todo lo que hemos implementado, tu proyecto ya está utilizando varios patrones importantes:
+
+Hexagonal Architecture (Ports & Adapters)
+DDD (Aggregate, Entity, Value Object)
+Repository Pattern
+Use Case Pattern
+Mapper Pattern
+Domain Events
+Factory Method (Payment.create())
+Strategy implícita en Security
+Dependency Injection de Spring
+Reactive Programming (Project Reactor)
+JWT Authentication
+Idempotent Consumer Pattern para pagos duplicados
+
+Y el corazón del negocio es:
+
+Plain Text
+Request
+→ Idempotencia
+→ Aggregate Payment
+→ Persistencia
+→ Evento de Dominio
+→ Response
+
+
+////////////////////////////////////////////////////
+
+Excepciones que normalmente tendría tu proyecto
+Plain Text
+PaymentNotFoundException -> 404
+DuplicatePaymentException -> 409
+InvalidPaymentException -> 400
+InvalidCurrencyException -> 400
+InvalidFormatException -> 400
+BadCredentialsException -> 401
+AccessDeniedException -> 403
+Exception -> 500
+
+
+///////////////////////////////////////////////////////
+
+Resumen de tu depuración
+
+Lo que estás viendo en pantalla es exactamente:
+
+Plain Text
+POST /payments
+↓
+JwtServerAuthenticationConverter
+↓
+validateToken()
+↓
+extraer roles
+↓
+crear Authentication
+↓
+JwtAuthenticationManager
+↓
+buscar usuario Mongo
+↓
+validar status=true
+↓
+authorizeExchange
+↓
+PaymentController
+//////////////////////////////////////////////////////////
+Flujo es: No pana, en realidad ambas cosas dicen lo mismo. Lo que puede generar confusión es la diferencia entre
+
+Request
+   │
+   ▼
+SecurityWebFilterChain
+   │
+   ▼
+AuthenticationWebFilter
+   │
+   ├── llama a JwtServerAuthenticationConverter
+   │
+   └── llama a JwtAuthenticationManager
+   │
+   ▼
+AuthorizationWebFilter
+(authorizeExchange)
+   │
+   ▼
+PaymentController
+
+///////////////////////////////////////////////////////////
+Más detallado:
+
+POST /api/v1/payments
+        │
+        ▼
+SecurityWebFilterChain
+        │
+        ▼
+AuthenticationWebFilter
+        │
+        ▼
+JwtServerAuthenticationConverter.convert()
+        │
+        ├─ Lee Authorization
+        ├─ Extrae Bearer Token
+        ├─ Valida JWT
+        └─ Crea Authentication
+        │
+        ▼
+JwtAuthenticationManager.authenticate()
+        │
+        ├─ Busca usuario Mongo
+        ├─ Verifica status=true
+        └─ Retorna Authentication
+        │
+        ▼
+AuthorizationWebFilter
+(authorizeExchange)
+        │
+        ├─ Tiene ROLE_ADMIN?
+        ├─ Tiene ROLE_OPERATOR?
+        └─ Tiene ROLE_VIEWER?
+        │
+        ▼
+PaymentController
+
+/////////////////////////////////////////////////////////
+
+Entonces lo que viste en el debugger es exactamente correcto:
+
+Plain Text
+/payment
+↓
+convert()
+↓
+authenticate()
+↓
+authorizeExchange()
+↓
+controller
+
+///////////////////////////////////////////////////
+Visualmente::
+
+Authorization Header
+      │
+      ▼
+Bearer eyJ...
+      │
+      ▼
+substring(7)
+      │
+      ▼
+JWT Token
+      │
+      ▼
+validateToken()
+      │
+      ├─ verifica firma
+      ├─ verifica exp
+      ├─ verifica formato
+      └─ verifica integridad
+      │
+      ▼
+Claims
+      │
+      ├─ sub
+      ├─ roles
+      ├─ iat
+      └─ exp
+      │
+      ▼
+JwtServerAuthenticationConverter
+
+
+//////////////////////////////////////////
+new UsernamePasswordAuthenticationToken(
+        "admin",
+        "eyJhbGc...",
+        List.of(
+            new SimpleGrantedAuthority(
+                    "ROLE_ADMIN"
+            )
+        )
+);
+Visualmente:
+Authentication
+│
+├── principal
+│      admin
+│
+├── credentials
+│      eyJhbGc...
+│
+└── authorities
+       ROLE_ADMIN
+
+
+///////////////////////////////////////
+Resumen visual::
+
+HTTP Request
+     │
+     ▼
+SecurityWebFilterChain
+     │
+     ▼
+AuthenticationWebFilter
+     │
+     ▼
+JwtServerAuthenticationConverter
+     │
+     ├─ Lee Authorization
+     ├─ Extrae JWT
+     ├─ Valida token
+     └─ Crea Authentication
+     │
+     ▼
+JwtAuthenticationManager
+     │
+     ├─ Busca usuario Mongo
+     └─ Verifica status=true
+     │
+     ▼
+authorizeExchange
+     │
+     └─ Verifica ROLE_ADMIN/ROLE_OPERATOR/etc
+     │
+     ▼
+PaymentController
+     │
+     ▼
+UseCase
+     │
+     ▼
+Domain
+
+
+////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////
+
+En tu proyecto yo dejaría
+
+
+POST /payments
+    CreatePaymentCommand
+ 
+PUT /payments/{id}
+    UpdatePaymentCommand
+ 
+DELETE /payments/{id}
+    CancelPaymentCommand
+ 
+GET /payments/{id}
+    GetPaymentByIdQuery
+ 
+GET /payments
+    SearchPaymentsQuery
+ 
+Eso sigue el patrón CQRS ligero y hace que al leer el código se entienda inmediatamente cuáles casos de uso escriben y cuáles leen información.
+
+//////////////////////////////////////////
+/////////////////////////////////////////
+HTTP Request
+
+    ↓
+
+PaymentController
+
+    ↓
+
+SearchPaymentsQuery   (por ser get pasa un query) 
+
+    ↓
+
+ListPaymentsUseCase
+
+    ↓
+
+ListPaymentsService
+
+    ↓
+
+PaymentQueryRepositoryPort
+
+    ↓
+
+PaymentQueryAdapter
+
+    ↓
+
+Mongo
+
+/////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////
+
+Con CQRS
+Separas lectura y escritura:
+
+ESCRITURA
+ 
+CreatePaymentCommand
+        ↓
+CreatePaymentUseCase
+        ↓
+PaymentRepository
+        ↓
+Payment
+ 
+ 
+LECTURA
+ 
+SearchPaymentsQuery
+        ↓
+ListPaymentsUseCase
+        ↓
+PaymentQueryRepository
+        ↓
+PaymentQuery
